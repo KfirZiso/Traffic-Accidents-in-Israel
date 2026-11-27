@@ -1,2 +1,7 @@
-﻿מודל,איזון,F1-macro,Recall קטלנית,PR-AUC,Accuracy
-RandomForest,class_weight,0.444,0.35,0.444,0.616
+﻿מודל,איזון,סף,F1-macro,Recall קטלנית,Precision קטלנית,PR-AUC,Accuracy
+RandomForest,class_weight,בלי,0.442,0.325,0.174,0.445,0.621
+XGBoost,class_weight,0.4,0.432,0.438,0.157,0.447,0.605
+DecisionTree,SMOTETomek,בלי,0.436,0.338,0.182,0.409,0.641
+LogisticRegression,class_weight,0.45,0.406,0.4,0.123,0.422,0.566
+MLP,Borderline SMOTE,0.1,0.42,0.325,0.186,0.406,0.65
+KNN,Borderline SMOTE,0.45,0.386,0.45,0.152,0.391,0.492

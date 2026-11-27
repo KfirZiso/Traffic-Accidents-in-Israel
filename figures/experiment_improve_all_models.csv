@@ -1,0 +1,7 @@
+﻿מודל,F1-macro בניסוי 1,איזון ניסוי 1,איזון אחרי שיפור,סף לקטלנית,F1-macro אחרי שיפור,Recall קטלנית אחרי שיפור
+RandomForest,0.46,class_weight,class_weight,בלי,0.46,0.399
+XGBoost,0.445,class_weight,class_weight,0.4,0.447,0.477
+DecisionTree,0.438,SMOTE,SMOTETomek,בלי,0.44,0.346
+LogisticRegression,0.433,class_weight,class_weight,0.45,0.434,0.505
+MLP,0.415,SMOTE,Borderline SMOTE,0.1,0.432,0.293
+KNN,0.325,בלי טיפול,Borderline SMOTE,0.45,0.382,0.38

@@ -1,7 +1,7 @@
 ### CODE BY CLAUDE ###
 """טעינת קובץ תאונות הדרכים של הלמ"ס (2024) והכנת הפיצ'רים.
 
-משותף לשתי המחברות, כדי שה־EDA והמודלים ישתמשו בדיוק באותן עמודות.
+משותף לכל חלקי המחברת, כדי שה־EDA, המודלים וה־Clustering ישתמשו בדיוק באותן עמודות.
 """
 from functools import lru_cache
 from pathlib import Path
@@ -152,10 +152,16 @@ def get_xy(df: pd.DataFrame, drop_missing_details: bool = True):
     return X, y
 
 
+# יישוב עם פחות מ־30 תאונות ב־train לא מקבל עמודה משלו: כל היישובים האלה מאוחדים לעמודה אחת ("יישוב קטן").
+# כך נשארים רק יישובים שיש מספיק תאונות כדי ללמוד מהם (לפי ההערות של הצוות).
+SETTLE_MIN = 30
+
+
 def build_preprocessor(scaler: str = "minmax", dense: bool = False) -> ColumnTransformer:
     """נכנס לתוך כל Pipeline, כך שהוא לומד רק מחלק האימון (שיעור 1: Data Leakage).
 
-    קטגוריות: One-hot.
+    קטגוריות: One-hot. בסמל היישוב: עמודה רק ליישוב עם SETTLE_MIN תאונות לפחות ב־train,
+    וכל השאר בעמודה משותפת. הספירה נעשית ב־fit, כלומר רק על ה־train.
     מספריות (X, Y): השלמת חסרים בחציון (שיעור 3), ואז נרמול:
       "minmax"   = MinMaxScaler, טווח 0–1 (שיעורים 2–3)
       "standard" = StandardScaler, ממוצע 0 וסטיית תקן 1, z-score (שיעור 3)
@@ -166,8 +172,11 @@ def build_preprocessor(scaler: str = "minmax", dense: bool = False) -> ColumnTra
         ("impute", SimpleImputer(strategy="median")),
         ("scale", scalers[scaler]),
     ])
+    other_cats = [c for c in CATEGORICAL if c != "SEMEL_YISHUV"]
     return ColumnTransformer([
-        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=not dense), CATEGORICAL),
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=not dense), other_cats),
+        ("settle", OneHotEncoder(min_frequency=SETTLE_MIN, handle_unknown="infrequent_if_exist",
+                                 sparse_output=not dense), ["SEMEL_YISHUV"]),
         ("num", numeric, NUMERIC),
         ("bin", "passthrough", BINARY),
     ])

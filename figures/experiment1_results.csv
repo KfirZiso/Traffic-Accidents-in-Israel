@@ -1,17 +1,17 @@
 ﻿מודל,איזון,F1-macro,Recall קטלנית,PR-AUC,Accuracy
-RandomForest,class_weight,0.455,0.389,0.454,0.62
-XGBoost,class_weight,0.447,0.452,0.459,0.6
-LogisticRegression,class_weight,0.428,0.473,0.444,0.571
-DecisionTree,SMOTE,0.425,0.364,0.418,0.627
-LogisticRegression,בלי טיפול,0.42,0.144,0.473,0.726
-LogisticRegression,SMOTE,0.419,0.47,0.432,0.558
-MLP,SMOTE,0.411,0.159,0.407,0.654
-RandomForest,SMOTE,0.402,0.103,0.456,0.721
-DecisionTree,בלי טיפול,0.387,0.065,0.434,0.726
-XGBoost,בלי טיפול,0.385,0.081,0.477,0.734
-DecisionTree,class_weight,0.369,0.529,0.394,0.462
-XGBoost,SMOTE,0.339,0.062,0.468,0.734
-MLP,בלי טיפול,0.333,0.031,0.461,0.73
-KNN,בלי טיפול,0.326,0.031,0.406,0.727
-RandomForest,בלי טיפול,0.301,0.003,0.477,0.733
-KNN,SMOTE,0.29,0.464,0.385,0.331
+RandomForest,class_weight,0.46,0.399,0.454,0.626
+XGBoost,class_weight,0.445,0.449,0.459,0.6
+DecisionTree,SMOTE,0.438,0.345,0.419,0.632
+LogisticRegression,class_weight,0.433,0.501,0.447,0.573
+LogisticRegression,בלי טיפול,0.426,0.147,0.476,0.729
+LogisticRegression,SMOTE,0.423,0.492,0.435,0.559
+RandomForest,SMOTE,0.417,0.125,0.458,0.726
+MLP,SMOTE,0.415,0.187,0.411,0.65
+DecisionTree,בלי טיפול,0.387,0.065,0.434,0.727
+XGBoost,בלי טיפול,0.383,0.081,0.474,0.731
+DecisionTree,class_weight,0.369,0.539,0.394,0.462
+MLP,בלי טיפול,0.351,0.028,0.484,0.731
+XGBoost,SMOTE,0.338,0.059,0.467,0.733
+KNN,בלי טיפול,0.325,0.028,0.406,0.727
+RandomForest,בלי טיפול,0.316,0.009,0.476,0.732
+KNN,SMOTE,0.29,0.464,0.386,0.331
