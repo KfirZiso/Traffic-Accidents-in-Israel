@@ -16,7 +16,12 @@ COLUMN_NAMES_EN = {
     "PNE_KVISH": "Road surface", "YOM_LAYLA": "Day / night", "YOM_BASHAVUA": "Day of week",
     "MAHOZ": "District", "NAFA": "Sub-district", "EZOR_TIVI": "Natural area", "SEMEL_YISHUV": "Settlement",
     "HOUR": "Hour", "HAS_ROAD_NUMBER": "Has road number", "URBAN": "Urban / non-urban",
-    "JUNCTION": "Junction / not junction", "KVISH": "Road",
+    "JUNCTION": "Junction / not junction", "KVISH": "Road", "MASLUL": "Road layout (single / dual carriageway)",
+    "THUM_GEOGRAFI": "Geographic scope", "HODESH_TEUNA": "Month", "SUG_YOM": "Type of day",
+    "SUG_EZEM": "Object type", "MERHAK_EZEM": "Object distance", "LO_HAZA": "Pedestrian: not crossing",
+    "OFEN_HAZIYA": "Pedestrian: crossing manner", "MEKOM_HAZIYA": "Pedestrian: crossing place",
+    "KIVUN_HAZIYA": "Pedestrian: crossing direction", "ZURAT_ISHUV": "Settlement form",
+    "STATUS_IGUN": "Location accuracy", "HAS_STREET": "Has street",
 }
 
 FLAG_EN = {
@@ -32,9 +37,10 @@ CODES_EN = {
         9: "Ran off road / onto sidewalk", 10: "Rollover", 11: "Skid", 12: "Passenger injured inside vehicle",
         13: "Fell from moving vehicle", 14: "Fire", 15: "Other", 17: "Rear-to-front collision",
         18: "Rear-to-side collision", 19: "Hit an animal", 20: "Hit by vehicle cargo"},
-    10: {1: "One-way", 2: "Two-way, solid divider line", 3: "Two-way, no solid divider", 4: "Other",
+    # קוד 0 בעמודות המסלולים: לא רלוונטי (הדרך מהסוג השני)
+    10: {0: "Not relevant (code 0)", 1: "One-way", 2: "Two-way, solid divider line", 3: "Two-way, no solid divider", 4: "Other",
          9: "Unknown no. of lanes"},
-    11: {1: "Painted median", 2: "Median with guardrail", 3: "Built median, no guardrail",
+    11: {0: "Not relevant (code 0)", 1: "Painted median", 2: "Median with guardrail", 3: "Built median, no guardrail",
          4: "Unbuilt median", 5: "Other"},
     12: {0: "Unknown", 1: "Up to 50 km/h", 2: "60 km/h", 3: "70 km/h", 4: "80 km/h", 5: "90 km/h",
          6: "100 km/h", 7: "110 km/h", 8: "120 km/h"},
@@ -84,6 +90,16 @@ def label_en(col: str, code) -> str:
         return "No road (inside a settlement)" if code == 0 else f"Road {code}"
     if col == "HOUR":
         return f"{int(code):02d}:00"
+    if col == "MASLUL":
+        if code == 10:
+            return "Unknown"
+        if code > 10:
+            return "Dual: " + CODES_EN[11].get(code - 10, f"code {code - 10}")
+        return "Single: " + CODES_EN[10].get(code, f"code {code}")
+    if col == "HODESH_TEUNA":
+        return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][int(code) - 1]
+    if col == "THUM_GEOGRAFI":
+        return {1: "Israel (without Judea and Samaria)", 2: "Judea and Samaria"}.get(code, f"code {code}")
     return CODES_EN.get(CODE_TABLE.get(col), {}).get(code, f"code {code}")
 
 

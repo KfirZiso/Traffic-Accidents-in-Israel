@@ -42,10 +42,19 @@ EDA_ONLY = ["REHOV1", "REHOV2", "BAYIT", "ZOMET_IRONI", "ZOMET_LO_IRONI", "KVISH
 # ולכן היו נותנים את אותו מידע פעמיים (מולטיקולינאריות). נשארים בדאטה ל־EDA ולניסוי "מחוז שלא נראה באימון".
 REGION_EDA = ["MAHOZ", "NAFA"]
 
+# מולטיקולינאריות (החלטת הצוות, 27.12): עמודות שעמודה אחרת כמעט קובעת אותן, ולכן לא למודל. ראו סעיף 8.6 במחברת.
+#   THUM_GEOGRAFI (תחום גאוגרפי): נקבע כמעט לגמרי מהאזור הטבעי (יהודה ושומרון = אזור 777).
+#   YEHIDA (יחידה משטרתית): אזור גאוגרפי, נקבע ברובו מהאזור הטבעי.
+#   YOM_LAYLA (יום/לילה) ו־TEURA (תאורה): יום/לילה נקבע לגמרי מהתאורה, ושתיהן ברובן מהשעה. נשארת השעה.
+# נשארות בדאטה (X) בשביל ה־EDA, ה־Clustering וניתוח השגיאות.
+#   HAS_STREET (יש רחוב) ו־HAS_ROAD_NUMBER (יש מספר כביש): כמעט זהים ל־URBAN (עירוני). נשאר URBAN.
+MULTICOLLINEAR_EDA = ["THUM_GEOGRAFI", "YEHIDA", "YOM_LAYLA", "TEURA", "HAS_STREET", "HAS_ROAD_NUMBER"]
+# חד מסלולי ודו מסלולי: בכל תאונה רק אחת מהן מלאה (בשנייה 0). מאוחדות לעמודה אחת: MASLUL (החלטת הצוות, 27.12).
+LANES_EDA = ["HAD_MASLUL", "RAV_MASLUL"]
+
 CATEGORICAL = [
-    "THUM_GEOGRAFI", "YEHIDA", "HODESH_TEUNA", "SUG_YOM",
-    "YOM_LAYLA", "YOM_BASHAVUA", "SUG_TEUNA", "HAD_MASLUL", "RAV_MASLUL",
-    "MEHIRUT_MUTERET", "TKINUT", "ROHAV", "SIMUN_TIMRUR", "TEURA",
+    "HODESH_TEUNA", "SUG_YOM", "YOM_BASHAVUA", "SUG_TEUNA", "MASLUL",
+    "MEHIRUT_MUTERET", "TKINUT", "ROHAV", "SIMUN_TIMRUR",
     "MEZEG_AVIR", "PNE_KVISH", "SUG_EZEM", "MERHAK_EZEM", "LO_HAZA",
     "OFEN_HAZIYA", "MEKOM_HAZIYA", "KIVUN_HAZIYA",
     "ZURAT_ISHUV", "STATUS_IGUN", "HOUR",
@@ -56,11 +65,11 @@ CATEGORICAL = [
 GROUPED = ["EZOR_TIVI", "SEMEL_YISHUV", "KVISH"]
 # עמודות מספריות למודלי הסיווג: אין. הקואורדינטות הוצאו מהסיווג (החלטת הצוות, 22.12.2026):
 # עם X ו־Y ה־F1-macro של Random Forest היה 0.460 ובלעדיהן 0.461. המידע על המקום כבר נמצא
-# במחוז, בנפה, באזור הטבעי וביישוב. ראו ניסוי 5 במחברת.
+# באזור הטבעי, ביישוב ובכביש. ראו ניסוי 4 במחברת.
 NUMERIC = []
 # הקואורדינטות (רשת ישראל, במטרים) נשארות בדאטה בשביל הניתוח המרחבי: המפות, DBSCAN ו־LOF.
 LOCATION = ["X", "Y"]
-BINARY = ["URBAN", "JUNCTION", "HAS_STREET", "HAS_ROAD_NUMBER"]
+BINARY = ["URBAN", "JUNCTION"]
 
 
 def load_raw() -> pd.DataFrame:
@@ -91,6 +100,7 @@ COLUMN_NAMES = {
     "SIMUN_TIMRUR": "סימון / תמרור", "TEURA": "תאורה", "MEZEG_AVIR": "מזג אוויר",
     "PNE_KVISH": "מצב פני הכביש", "YOM_LAYLA": "יום/לילה", "YOM_BASHAVUA": "יום בשבוע",
     "MAHOZ": "מחוז", "NAFA": "נפה", "EZOR_TIVI": "אזור טבעי", "SEMEL_YISHUV": "יישוב", "HOUR": "שעה",
+    "MASLUL": "מבנה הדרך (חד / דו מסלולי)", "THUM_GEOGRAFI": "תחום גאוגרפי", "HODESH_TEUNA": "חודש",
     "HAS_ROAD_NUMBER": "יש מספר כביש", "URBAN": "עירוני / לא עירוני", "JUNCTION": "צומת / לא צומת",
 }
 
@@ -100,6 +110,10 @@ def code_labels(col: str) -> dict:
     """{קוד: שם} לעמודה, לפי מילון הקודים. עמודה שלא במילון: מילון ריק."""
     if col in FLAG_LABELS:
         return FLAG_LABELS[col]
+    if col == "MASLUL":
+        had, rav = code_labels("HAD_MASLUL"), code_labels("RAV_MASLUL")
+        return {10: "לא ידוע", **{k: f"חד מסלולי: {v}" for k, v in had.items()},
+                **{10 + k: f"דו מסלולי: {v}" for k, v in rav.items()}}
     if col == "SEMEL_YISHUV":
         # שמות היישובים לא במילון התאונות, אלא ברשימת היישובים של הלמ"ס (data.gov.il).
         # קוד 0 = התאונה לא קרתה בתוך יישוב (דרך לא־עירונית).
@@ -135,6 +149,9 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     out["HAS_ROAD_NUMBER"] = out["KVISH1"].notna().astype(int)
     # מספר הכביש למודל: 0 = אין מספר כביש (תאונה בתוך יישוב). חוסר מבני, ולכן קוד משלו ולא השלמה.
     out["KVISH"] = out["KVISH1"].fillna(0).astype(int)
+    # מבנה הדרך: חד מסלולי (קודים 1–9, כמו ב־HAD_MASLUL) או דו מסלולי (10 + הקוד ב־RAV_MASLUL, כלומר 11–15).
+    # בכל תאונה רק אחת משתי העמודות מלאה, ולכן עמודה אחת מספיקה. 10 = שתיהן 0 (לא ידוע).
+    out["MASLUL"] = out["HAD_MASLUL"].where(out["HAD_MASLUL"] != 0, 10 + out["RAV_MASLUL"]).astype(int)
     return out
 
 
@@ -161,7 +178,7 @@ def get_xy(df: pd.DataFrame, drop_missing_details: bool = True):
     # ובניתוח המרחבי (DBSCAN, ‏LOF, מפות) משתמשים רק בתאונות שיש להן קואורדינטות.
     df = add_features(df)
     # LOCATION ו־REGION_EDA נשארים ב־X בשביל ה־EDA, ה־Clustering והניסויים, אבל לא נכנסים לסיווג (ראו build_preprocessor)
-    X = df[CATEGORICAL + GROUPED + NUMERIC + BINARY + LOCATION + REGION_EDA]
+    X = df[CATEGORICAL + GROUPED + NUMERIC + BINARY + LOCATION + REGION_EDA + MULTICOLLINEAR_EDA + LANES_EDA]
     y = df[TARGET]
     return X, y
 
