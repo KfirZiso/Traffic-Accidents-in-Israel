@@ -1,9 +1,9 @@
 ﻿מודל,רכיבי PCA,F1-macro,Recall קטלנית,PR-AUC,Accuracy
-LogisticRegression,בלי PCA,0.432,0.498,0.447,0.572
-LogisticRegression,10,0.374,0.601,0.414,0.494
-LogisticRegression,30,0.413,0.62,0.436,0.544
-LogisticRegression,60,0.417,0.57,0.447,0.56
-KNN,בלי PCA,0.325,0.028,0.405,0.727
-KNN,10,0.371,0.081,0.413,0.723
-KNN,30,0.346,0.05,0.404,0.721
-KNN,60,0.341,0.034,0.408,0.723
+LogisticRegression,בלי PCA,0.429,0.517,0.441,0.566
+LogisticRegression,10,0.376,0.62,0.419,0.499
+LogisticRegression,30,0.412,0.595,0.435,0.545
+LogisticRegression,60,0.419,0.57,0.442,0.563
+KNN,בלי PCA,0.339,0.031,0.41,0.729
+KNN,10,0.357,0.062,0.4,0.719
+KNN,30,0.342,0.025,0.399,0.724
+KNN,60,0.338,0.028,0.404,0.723

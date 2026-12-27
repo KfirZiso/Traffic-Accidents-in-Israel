@@ -35,20 +35,31 @@ REPLACED = ["SUG_DEREH"]
 # נשארות בדאטה ונבדקות ב־EDA, אבל לא נכנסות למודל: אלה מזהים עם מאות ערכים,
 # והקוד של רחוב או צומת עירוני חוזר בכמה יישובים, כך שבלי סמל היישוב אין לו משמעות.
 # ZOMET_IRONI ו־ZOMET_LO_IRONI מאוחדות לעמודה אחת: ZOMET.
-EDA_ONLY = ["REHOV1", "REHOV2", "BAYIT", "ZOMET_IRONI", "ZOMET_LO_IRONI", "KVISH1", "KVISH2", "KM"]
+# KVISH1 (מספר הכביש) כן נכנס למודל, בשם KVISH ובקיבוץ (ראו GROUPED), החלטת הצוות 22.12.
+EDA_ONLY = ["REHOV1", "REHOV2", "BAYIT", "ZOMET_IRONI", "ZOMET_LO_IRONI", "KVISH2", "KM"]
+
+# מחוז ונפה: לא למודל (החלטת הצוות, 22.12). הם כלולים באזור הטבעי (קוד האזור = קוד הנפה ועוד ספרה),
+# ולכן היו נותנים את אותו מידע פעמיים (מולטיקולינאריות). נשארים בדאטה ל־EDA ולניסוי "מחוז שלא נראה באימון".
+REGION_EDA = ["MAHOZ", "NAFA"]
 
 CATEGORICAL = [
     "THUM_GEOGRAFI", "YEHIDA", "HODESH_TEUNA", "SUG_YOM",
     "YOM_LAYLA", "YOM_BASHAVUA", "SUG_TEUNA", "HAD_MASLUL", "RAV_MASLUL",
     "MEHIRUT_MUTERET", "TKINUT", "ROHAV", "SIMUN_TIMRUR", "TEURA",
     "MEZEG_AVIR", "PNE_KVISH", "SUG_EZEM", "MERHAK_EZEM", "LO_HAZA",
-    "OFEN_HAZIYA", "MEKOM_HAZIYA", "KIVUN_HAZIYA", "MAHOZ", "NAFA", "EZOR_TIVI",
+    "OFEN_HAZIYA", "MEKOM_HAZIYA", "KIVUN_HAZIYA",
     "ZURAT_ISHUV", "STATUS_IGUN", "HOUR",
-    # סמל יישוב: הצוות החליט שנכנס (3.11). קוד 0 = לא בתוך יישוב.
-    # One-hot נותן עמודה לכל יישוב (כ־220 ב־train), ולרובם יש מעט תאונות.
-    "SEMEL_YISHUV",
 ]
-NUMERIC = ["X", "Y"]
+# קטגוריות עם הרבה ערכים ומעט תאונות לרובם: One-hot רק לערך עם GROUP_MIN תאונות לפחות ב־train,
+# וכל השאר מאוחדים לעמודה אחת ("קטן"). החלטות הצוות: יישוב (3.11), אזור טבעי וכביש (22.12).
+#   SEMEL_YISHUV: קוד 0 = לא בתוך יישוב.  KVISH: מספר הכביש, 0 = אין (תאונה בתוך יישוב).
+GROUPED = ["EZOR_TIVI", "SEMEL_YISHUV", "KVISH"]
+# עמודות מספריות למודלי הסיווג: אין. הקואורדינטות הוצאו מהסיווג (החלטת הצוות, 22.12.2026):
+# עם X ו־Y ה־F1-macro של Random Forest היה 0.460 ובלעדיהן 0.461. המידע על המקום כבר נמצא
+# במחוז, בנפה, באזור הטבעי וביישוב. ראו ניסוי 5 במחברת.
+NUMERIC = []
+# הקואורדינטות (רשת ישראל, במטרים) נשארות בדאטה בשביל הניתוח המרחבי: המפות, DBSCAN ו־LOF.
+LOCATION = ["X", "Y"]
 BINARY = ["URBAN", "JUNCTION", "HAS_STREET", "HAS_ROAD_NUMBER"]
 
 
@@ -122,6 +133,8 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     # ולכן עצם העובדה שהשדה מלא היא מידע.
     out["HAS_STREET"] = out["REHOV1"].notna().astype(int)
     out["HAS_ROAD_NUMBER"] = out["KVISH1"].notna().astype(int)
+    # מספר הכביש למודל: 0 = אין מספר כביש (תאונה בתוך יישוב). חוסר מבני, ולכן קוד משלו ולא השלמה.
+    out["KVISH"] = out["KVISH1"].fillna(0).astype(int)
     return out
 
 
@@ -144,25 +157,29 @@ def get_xy(df: pd.DataFrame, drop_missing_details: bool = True):
         df = df[~details_missing(df)]
     # שורות כפולות (שיעור 3). בקובץ הזה אין כאלה, אבל הבדיקה נשארת בקוד.
     df = df.drop_duplicates(subset=[c for c in df.columns if c != "pk_teuna_fikt"])
-    # ל־20 תאונות אין קואורדינטות. לא מוציאים אותן: ה־X וה־Y שלהן מושלמים
-    # בחציון בתוך ה־Pipeline (שיעור 3: השלמת ערכים חסרים).
+    # ל־20 תאונות אין קואורדינטות. הן נשארות: בסיווג הקואורדינטות לא משמשות,
+    # ובניתוח המרחבי (DBSCAN, ‏LOF, מפות) משתמשים רק בתאונות שיש להן קואורדינטות.
     df = add_features(df)
-    X = df[CATEGORICAL + NUMERIC + BINARY]
+    # LOCATION ו־REGION_EDA נשארים ב־X בשביל ה־EDA, ה־Clustering והניסויים, אבל לא נכנסים לסיווג (ראו build_preprocessor)
+    X = df[CATEGORICAL + GROUPED + NUMERIC + BINARY + LOCATION + REGION_EDA]
     y = df[TARGET]
     return X, y
 
 
-# יישוב עם פחות מ־30 תאונות ב־train לא מקבל עמודה משלו: כל היישובים האלה מאוחדים לעמודה אחת ("יישוב קטן").
-# כך נשארים רק יישובים שיש מספיק תאונות כדי ללמוד מהם (לפי ההערות של הצוות).
-SETTLE_MIN = 30
+# יישוב, אזור טבעי או כביש עם פחות מ־30 תאונות ב־train לא מקבל עמודה משלו: כולם מאוחדים לעמודה אחת ("קטן").
+# כך נשארים רק ערכים שיש בהם מספיק תאונות כדי ללמוד מהם (לפי ההערות של הצוות).
+GROUP_MIN = 30
+SETTLE_MIN = GROUP_MIN   # השם הישן
 
 
-def build_preprocessor(scaler: str = "minmax", dense: bool = False) -> ColumnTransformer:
+def build_preprocessor(scaler: str = "minmax", dense: bool = False, with_location: bool = False) -> ColumnTransformer:
     """נכנס לתוך כל Pipeline, כך שהוא לומד רק מחלק האימון (שיעור 1: Data Leakage).
 
-    קטגוריות: One-hot. בסמל היישוב: עמודה רק ליישוב עם SETTLE_MIN תאונות לפחות ב־train,
-    וכל השאר בעמודה משותפת. הספירה נעשית ב־fit, כלומר רק על ה־train.
-    מספריות (X, Y): השלמת חסרים בחציון (שיעור 3), ואז נרמול:
+    קטגוריות: One-hot. ביישוב, באזור הטבעי ובכביש (GROUPED): עמודה רק לערך עם GROUP_MIN תאונות לפחות ב־train,
+    וכל השאר בעמודה משותפת אחת. הספירה נעשית ב־fit, כלומר רק על ה־train.
+    הקואורדינטות (LOCATION) נכנסות רק אם with_location=True, לניסוי שבודק אם הן עוזרות (ניסוי 5).
+    שאר העמודות שלא ברשימות (כולל X ו־Y כברירת מחדל) לא נכנסות למודל.
+    בקואורדינטות: השלמת חסרים בחציון (שיעור 3), ואז נרמול:
       "minmax"   = MinMaxScaler, טווח 0–1 (שיעורים 2–3)
       "standard" = StandardScaler, ממוצע 0 וסטיית תקן 1, z-score (שיעור 3)
     dense=True מחזיר מטריצה רגילה ולא דלילה, כי PCA צריך כזו (שיעור 3).
@@ -172,12 +189,16 @@ def build_preprocessor(scaler: str = "minmax", dense: bool = False) -> ColumnTra
         ("impute", SimpleImputer(strategy="median")),
         ("scale", scalers[scaler]),
     ])
-    other_cats = [c for c in CATEGORICAL if c != "SEMEL_YISHUV"]
-    return ColumnTransformer([
-        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=not dense), other_cats),
-        ("settle", OneHotEncoder(min_frequency=SETTLE_MIN, handle_unknown="infrequent_if_exist",
-                                 sparse_output=not dense), ["SEMEL_YISHUV"]),
-        ("num", numeric, NUMERIC),
+    parts = [
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=not dense), CATEGORICAL),
+        # min_frequency לכל עמודה בנפרד: ערך עם פחות מ־GROUP_MIN תאונות ב־train הולך לעמודה המשותפת
+        ("grouped", OneHotEncoder(min_frequency=GROUP_MIN, handle_unknown="infrequent_if_exist",
+                                  sparse_output=not dense), GROUPED),
         ("bin", "passthrough", BINARY),
-    ])
+    ]
+    if NUMERIC:
+        parts.append(("num", numeric, NUMERIC))
+    if with_location:
+        parts.append(("loc", numeric, LOCATION))
+    return ColumnTransformer(parts)   # כל עמודה אחרת (remainder) לא נכנסת
 ####

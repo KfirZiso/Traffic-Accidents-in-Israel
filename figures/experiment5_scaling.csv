@@ -1,7 +1,13 @@
-﻿נרמול,מודל,F1-macro,Recall קטלנית,PR-AUC,Accuracy
-MinMaxScaler,LogisticRegression,0.433,0.501,0.447,0.573
-MinMaxScaler,KNN,0.325,0.028,0.406,0.727
-MinMaxScaler,MLP,0.351,0.028,0.484,0.731
-StandardScaler,LogisticRegression,0.432,0.495,0.447,0.574
-StandardScaler,KNN,0.322,0.022,0.405,0.728
-StandardScaler,MLP,0.372,0.059,0.481,0.731
+﻿גרסה,מודל,F1-macro,Recall קטלנית,PR-AUC,Accuracy,סטיית תקן F1
+בלי קואורדינטות (ההחלטה),LogisticRegression,0.429,0.517,0.441,0.566,0.006
+בלי קואורדינטות (ההחלטה),KNN,0.327,0.019,0.406,0.728,0.006
+בלי קואורדינטות (ההחלטה),MLP,0.359,0.047,0.456,0.722,0.048
+בלי קואורדינטות (ההחלטה),RandomForest,0.465,0.408,0.455,0.63,0.02
+"עם X, Y ו־MinMaxScaler",LogisticRegression,0.429,0.514,0.441,0.566,0.007
+"עם X, Y ו־MinMaxScaler",KNN,0.325,0.019,0.406,0.728,0.01
+"עם X, Y ו־MinMaxScaler",MLP,0.354,0.044,0.466,0.727,0.045
+"עם X, Y ו־MinMaxScaler",RandomForest,0.461,0.38,0.454,0.631,0.016
+"עם X, Y ו־StandardScaler",LogisticRegression,0.427,0.501,0.442,0.565,0.008
+"עם X, Y ו־StandardScaler",KNN,0.322,0.012,0.405,0.729,0.011
+"עם X, Y ו־StandardScaler",MLP,0.344,0.009,0.455,0.729,0.035
+"עם X, Y ו־StandardScaler",RandomForest,0.461,0.38,0.454,0.631,0.016

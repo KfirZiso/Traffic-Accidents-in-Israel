@@ -1,0 +1,10 @@
+﻿מודל,הורדת ממדים,F1-macro,סטיית תקן,Recall קטלנית
+LogisticRegression (class_weight),בלי הורדת ממדים,0.429,0.006,0.517
+LogisticRegression (class_weight),"PCA, 10 רכיבים",0.376,0.01,0.62
+LogisticRegression (class_weight),"LDA, 2 רכיבים",0.444,0.012,0.486
+KNN (בלי איזון),בלי הורדת ממדים,0.339,0.009,0.031
+KNN (בלי איזון),"PCA, 10 רכיבים",0.357,0.016,0.062
+KNN (בלי איזון),"LDA, 2 רכיבים",0.43,0.022,0.159
+KNN (Borderline SMOTE),בלי הורדת ממדים,0.311,0.015,0.421
+KNN (Borderline SMOTE),"PCA, 10 רכיבים",0.375,0.008,0.414
+KNN (Borderline SMOTE),"LDA, 2 רכיבים",0.415,0.023,0.424
